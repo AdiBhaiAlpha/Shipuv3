@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Master Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Fully Isolated User Workspaces
+    // Allow read/write access to user's root document and any sub-path (profile, chats, messages) 
+    // ONLY if the authenticated request's UID matches the resource's userId.
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      match /{allChildren=**} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // 3. Legacy Shared Collections (Maintained strictly for migration and self-cleanup only)
+    match /chats/{chatId} {
+      allow read, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      
+      match /messages/{messageId} {
+        allow read, delete: if request.auth != null 
+          && exists(/databases/$(database)/documents/chats/$(chatId)) 
+          && get(/databases/$(database)/documents/chats/$(chatId)).data.userId == request.auth.uid;
+      }
+    }
+
+    // 4. Match Rules for Push Token Registrations (FCM integration support)
+    match /push_tokens/{tokenId} {
+      allow read, delete: if request.auth != null && request.auth.uid == resource.data.userId;
+      allow create, update: if request.auth != null && request.auth.uid == request.resource.data.userId;
+    }
+
+    // 5. Match Rules for Passcodes (One-Way cryptographic SHA-256 validation)
+    match /passcodes/{hash} {
+      allow read, write: if true;
+    }
+
+    // 6. Match Rules for Broadcast Notifications
+    match /broadcasts/{broadcastId} {
+      allow read, write: if true;
+    }
+  }
+}

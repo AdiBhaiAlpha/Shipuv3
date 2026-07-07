@@ -1,0 +1,69 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile metadata created automatically upon first login.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "lastLogin": { "type": "string", "format": "date-time" },
+        "provider": { "type": "string" }
+      },
+      "required": ["uid", "email", "createdAt", "lastLogin", "provider"]
+    },
+    "ChatSession": {
+      "title": "ChatSession",
+      "description": "Represents a single private conversation session belonging to a specific user.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "title": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string" },
+        "model": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "archived": { "type": "boolean" }
+      },
+      "required": ["chatId", "title", "createdAt", "userId"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Stores a single chat message inside a user's isolated workspace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sender": { "type": "string" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "integer" },
+        "role": { "type": "string" },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "attachments": { "type": "array" }
+      },
+      "required": ["id", "sender", "text", "createdAt", "role", "content", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": "UserProfile",
+      "description": "Stores basic user profiles for audit and identity display."
+    },
+    "/users/{uid}/profile/main": {
+      "schema": "UserProfile",
+      "description": "Nested profile descriptor for compatibility with subcollection queries."
+    },
+    "/users/{uid}/chats/{chatId}": {
+      "schema": "ChatSession",
+      "description": "Stores isolated private conversation headers for each user."
+    },
+    "/users/{uid}/chats/{chatId}/messages/{messageId}": {
+      "schema": "ChatMessage",
+      "description": "Stores conversation messages under a specific private chat."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "ShiPu Ai (শিপু এআই)",
+  "description": "An elegant, secure, and private Bengali-focused AI assistant built on Lume V3 with custom offline capabilities, secure multi-key rotation, masked proxy routing, and direct Firebase integration.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
